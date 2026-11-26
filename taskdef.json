@@ -4,22 +4,54 @@
   "requiresCompatibilities": ["EC2"],
   "cpu": "512",
   "memory": "700",
-  "executionRoleArn": "arn:aws:iam::611182198012:role/ecsTaskExec",
+  "executionRoleArn": "arn:aws:iam::YOUR_ACCOUNT_ID:role/ecsTaskExecRole",
   "containerDefinitions": [
     {
       "name": "app",
       "image": "<IMAGE1_NAME>",
       "essential": true,
-      "command": ["sh", "-c", "npm run db:init && node server.js"],
-      "portMappings": [{ "containerPort": 3000, "hostPort": 0, "protocol": "tcp" }],
+      "portMappings": [
+        {
+          "containerPort": 3000,
+          "hostPort": 0,
+          "protocol": "tcp"
+        }
+      ],
       "environment": [
-        { "name": "PORT", "value": "3000" },
-        { "name": "DB_HOST", "value": "ecom-db.cjgoswk0amki.ap-south-1.rds.amazonaws.com" },
-        { "name": "DB_PORT", "value": "5432" },
-        { "name": "DB_NAME", "value": "shop" },
-        { "name": "DB_USER", "value": "appuser" },
-        { "name": "DB_PASSWORD", "value": "ChangeMe123" },
-        { "name": "JWT_SECRET", "value": "change_this_secret" }
+        {
+          "name": "PORT",
+          "value": "3000"
+        },
+        {
+          "name": "DB_HOST",
+          "value": "YOUR_RDS_ENDPOINT"
+        },
+        {
+          "name": "DB_PORT",
+          "value": "5432"
+        },
+        {
+          "name": "DB_NAME",
+          "value": "YOUR_DATABASE_NAME"
+        },
+        {
+          "name": "DB_USER",
+          "value": "YOUR_DATABASE_USERNAME"
+        },
+        {
+          "name": "S3_BUCKET",
+          "value": "YOUR_S3_BUCKET_NAME"
+        }
+      ],
+      "secrets": [
+        {
+          "name": "DB_PASSWORD",
+          "valueFrom": "arn:aws:ssm:ap-south-1:YOUR_ACCOUNT_ID:parameter/ecom/prod/db-password"
+        },
+        {
+          "name": "JWT_SECRET",
+          "valueFrom": "arn:aws:ssm:ap-south-1:YOUR_ACCOUNT_ID:parameter/ecom/prod/jwt-secret"
+        }
       ],
       "logConfiguration": {
         "logDriver": "awslogs",

@@ -4,3 +4,12 @@ node_modules
 *.md
 *.svg
 *.txt
+*.log
+.DS_Store
+
+# Terraform local files and provider binaries
+ecom-terraform/.terraform
+**/.terraform
+*.tfstate
+*.tfstate.*
+*.tfplan

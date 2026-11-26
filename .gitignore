@@ -4,3 +4,9 @@ passwords.txt
 *.log
 .DS_Store
 public/uploads/*
+
+# Terraform local files
+**/.terraform/*
+*.tfstate
+*.tfstate.*
+*.tfplan

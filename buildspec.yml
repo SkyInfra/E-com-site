@@ -1,37 +1,52 @@
 version: 0.2
+
 env:
   variables:
     AWS_REGION: ap-south-1
     ECR_REPO: e-com-app
+
 phases:
   install:
+    runtime-versions:
+      nodejs: 20
     commands:
-      - curl -fsSL -o tf.zip https://releases.hashicorp.com/terraform/1.9.8/terraform_1.9.8_linux_amd64.zip
-      - unzip -o tf.zip -d /usr/local/bin
+      - curl -fsSLo /tmp/terraform.zip https://releases.hashicorp.com/terraform/1.9.8/terraform_1.9.8_linux_amd64.zip
+      - unzip -o /tmp/terraform.zip -d /usr/local/bin
       - pip install checkov
-      - curl -fsSL -o /usr/local/bin/hadolint https://github.com/hadolint/hadolint/releases/download/v2.12.0/hadolint-Linux-x86_64
+      - curl -fsSLo /usr/local/bin/hadolint https://github.com/hadolint/hadolint/releases/download/v2.12.0/hadolint-Linux-x86_64
       - chmod +x /usr/local/bin/hadolint
       - curl -sfL https://raw.githubusercontent.com/aquasecurity/trivy/main/contrib/install.sh | sh -s -- -b /usr/local/bin
+
   pre_build:
     commands:
-      - ACC=$(aws sts get-caller-identity --query Account --output text)
-      - REG=$ACC.dkr.ecr.$AWS_REGION.amazonaws.com
-      - aws ecr get-login-password --region $AWS_REGION | docker login --username AWS --password-stdin $REG
-      - TAG=$(echo $CODEBUILD_RESOLVED_SOURCE_VERSION | cut -c1-7)
-      - (cd ecom-terraform && terraform fmt -check -recursive && terraform init -backend=false && terraform validate)
-      - checkov -d . --framework terraform dockerfile secrets --quiet --compact --skip-check CKV_SECRET_6
+      - ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)
+      - ECR_REGISTRY=$ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com
+      - IMAGE_TAG=$(echo $CODEBUILD_RESOLVED_SOURCE_VERSION | cut -c 1-7)
+      - |
+        if find ecom-terraform -name '*.tf' -print -quit | grep -q .; then
+          terraform -chdir=ecom-terraform fmt -check -recursive
+          terraform -chdir=ecom-terraform init -backend=false
+          terraform -chdir=ecom-terraform validate
+        else
+          echo "Terraform checks skipped: no .tf files found."
+        fi
+      - checkov -d . --framework terraform dockerfile secrets --compact --skip-check CKV_SECRET_6
       - hadolint Dockerfile
       - npm ci
       - node --check server.js
       - npm audit --audit-level=high
+      - aws ecr get-login-password --region $AWS_REGION | docker login --username AWS --password-stdin $ECR_REGISTRY
+
   build:
     commands:
-      - docker build -t $REG/$ECR_REPO:$TAG .
-      - trivy image --exit-code 1 --severity CRITICAL --ignore-unfixed $REG/$ECR_REPO:$TAG
+      - docker build -t $ECR_REGISTRY/$ECR_REPO:$IMAGE_TAG .
+      - trivy image --exit-code 1 --severity CRITICAL --ignore-unfixed $ECR_REGISTRY/$ECR_REPO:$IMAGE_TAG
+
   post_build:
     commands:
-      - docker push $REG/$ECR_REPO:$TAG
-      - printf '{"ImageURI":"%s"}' $REG/$ECR_REPO:$TAG > imageDetail.json
+      - docker push $ECR_REGISTRY/$ECR_REPO:$IMAGE_TAG
+      - printf '{"ImageURI":"%s"}' $ECR_REGISTRY/$ECR_REPO:$IMAGE_TAG > imageDetail.json
+
 artifacts:
   files:
     - imageDetail.json
