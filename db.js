@@ -1,4 +1,5 @@
 const { Pool } = require('pg');
+
 require('dotenv').config();
 
 const pool = new Pool({
@@ -7,6 +8,9 @@ const pool = new Pool({
   database: process.env.DB_NAME || 'ecom_db',
   user: process.env.DB_USER || 'postgres',
   password: process.env.DB_PASSWORD || 'postgres',
+  ssl: {
+    rejectUnauthorized: false
+  }
 });
 
 pool.on('error', (err) => {
@@ -14,6 +18,6 @@ pool.on('error', (err) => {
 });
 
 module.exports = {
-  query: (text, params) => pool.query(text, params), // nosemgrep: javascript.lang.security.audit.sqli.node-postgres-sqli.node-postgres-sqli
+  query: (text, params) => pool.query(text, params),
   pool
 };
