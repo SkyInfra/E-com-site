@@ -20,7 +20,9 @@ phases:
       - curl -fsSL -o /usr/local/bin/hadolint https://github.com/hadolint/hadolint/releases/download/v2.12.0/hadolint-Linux-x86_64
       - chmod +x /usr/local/bin/hadolint
       - echo "Installing Trivy..."
-      - curl -fsSL https://raw.githubusercontent.com/aquasecurity/trivy/main/contrib/install.sh | sh -s -- -b /usr/local/bin v0.58.1
+      - curl -fL -o trivy.tar.gz https://github.com/aquasecurity/trivy/releases/download/v0.58.1/trivy_0.58.1_Linux-64bit.tar.gz
+      - tar -xzf trivy.tar.gz trivy
+      - install trivy /usr/local/bin/trivy
 
   pre_build:
     commands:
