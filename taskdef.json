@@ -1,12 +1,12 @@
-
 {
   "family": "e-com-task",
   "networkMode": "bridge",
-  "requiresCompatibilities": ["EC2"],
+  "requiresCompatibilities": [
+    "EC2"
+  ],
   "cpu": "512",
   "memory": "700",
   "executionRoleArn": "arn:aws:iam::830955873996:role/Ecom-Task-Execution-Role",
-  "taskRoleArn": "arn:aws:iam::830955873996:role/ecom-task-role",
   "containerDefinitions": [
     {
       "name": "app",
@@ -20,12 +20,30 @@
         }
       ],
       "environment": [
-        {"name": "PORT", "value": "3000"},
-        {"name": "DB_HOST", "value": "ecomdb.c9sm80yaoxp6.ap-south-1.rds.amazonaws.com"},
-        {"name": "DB_PORT", "value": "5432"},
-        {"name": "DB_NAME", "value": "shop"},
-        {"name": "DB_USER", "value": "ecomadmin"},
-        {"name": "S3_BUCKET", "value": "ecom-uploads-mumbai-830955873996"}
+        {
+          "name": "PORT",
+          "value": "3000"
+        },
+        {
+          "name": "DB_HOST",
+          "value": "ecomdb.c9sm80yaoxp6.ap-south-1.rds.amazonaws.com"
+        },
+        {
+          "name": "DB_PORT",
+          "value": "5432"
+        },
+        {
+          "name": "DB_NAME",
+          "value": "shop"
+        },
+        {
+          "name": "DB_USER",
+          "value": "ecomadmin"
+        },
+        {
+          "name": "S3_BUCKET",
+          "value": "ecom-uploads-mumbai-830955873996"
+        }
       ],
       "secrets": [
         {
@@ -46,5 +64,6 @@
         }
       }
     }
-  ]
+  ],
+  "taskRoleArn": "arn:aws:iam::830955873996:role/ecom-task-role"
 }
